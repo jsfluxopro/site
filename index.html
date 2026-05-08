@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JS Fluxo Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Bebas+Neue&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --neon: #00AAFF;
+    --neon-dim: rgba(0,170,255,0.15);
+    --neon-glow: 0 0 18px rgba(0,170,255,0.5);
+    --bg-deep: #080C10;
+    --bg-card: #0D1117;
+    --bg-raised: #111820;
+    --text-primary: #E8EDF2;
+    --text-muted: #7A8A9A;
+    --border: rgba(0,170,255,0.12);
+    --border-bright: rgba(0,170,255,0.35);
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'Space Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2rem;
+    background: rgba(8,12,16,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--neon);
+    letter-spacing: 0.04em;
+  }
+  .logo span { color: var(--text-primary); }
+  .nav-cta {
+    background: var(--neon);
+    color: #080C10;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.45rem 1rem;
+    border-radius: 4px;
+    text-decoration: none;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: opacity 0.2s;
+  }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 5rem 2rem 4rem;
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,170,255,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,170,255,0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--neon);
+    border: 1px solid var(--border-bright);
+    background: var(--neon-dim);
+    padding: 0.3rem 0.9rem;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1.8rem;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--neon);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .hero-headline {
+    font-family: var(--font-display);
+    font-size: clamp(3.2rem, 8vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+    max-width: 900px;
+    margin-bottom: 0.5rem;
+  }
+  .hero-headline .accent {
+    color: var(--neon);
+    display: block;
+  }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: var(--text-muted);
+    max-width: 560px;
+    margin: 1.4rem auto 2.4rem;
+    line-height: 1.7;
+  }
+
+  .hero-cta-group {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+  }
+
+  .btn-primary {
+    background: var(--neon);
+    color: #080C10;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 0.9rem 2rem;
+    border-radius: 4px;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    transition: box-shadow 0.2s, transform 0.2s;
+    border: none; cursor: pointer;
+  }
+  .btn-primary:hover {
+    box-shadow: var(--neon-glow);
+    transform: translateY(-2px);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.9rem 2rem;
+    border-radius: 4px;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    border: 1px solid var(--border-bright);
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    transition: background 0.2s, border-color 0.2s;
+    cursor: pointer;
+  }
+  .btn-outline:hover { background: var(--neon-dim); border-color: var(--neon); }
+
+  .hero-stat-bar {
+    display: flex; gap: 2.5rem; flex-wrap: wrap; justify-content: center;
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    color: var(--neon);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 0.25rem;
+  }
+
+  /* ── SECTIONS COMMON ── */
+  section { padding: 6rem 2rem; }
+  .container { max-width: 1000px; margin: 0 auto; }
+
+  .section-tag {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--neon);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .section-headline {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    line-height: 1;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ── PROBLEMA ── */
+  .problema { background: var(--bg-card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+  .problema-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+
+  .problema-card {
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .problema-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(0,170,255,0.5), transparent);
+  }
+  .problema-card.danger::before { background: linear-gradient(90deg, transparent, rgba(220,50,50,0.6), transparent); }
+
+  .problema-card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+    color: var(--text-primary);
+  }
+  .problema-card p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .problema-icon {
+    font-size: 1.8rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .realidade-box {
+    margin-top: 2.5rem;
+    border: 1px solid rgba(220,50,50,0.3);
+    background: rgba(220,50,50,0.05);
+    border-radius: 6px;
+    padding: 1.5rem 2rem;
+    font-size: 1.1rem;
+    color: #E07070;
+    font-weight: 500;
+    text-align: center;
+    line-height: 1.6;
+  }
+  .realidade-box strong { color: #FF6B6B; }
+
+  /* ── PILARES ── */
+  .pilares-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .pilar-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2rem 1.5rem;
+    position: relative;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .pilar-card:hover {
+    border-color: var(--neon);
+    transform: translateY(-4px);
+  }
+  .pilar-card::after {
+    content: attr(data-num);
+    position: absolute;
+    top: 1.25rem; right: 1.5rem;
+    font-family: var(--font-display);
+    font-size: 3rem;
+    color: rgba(0,170,255,0.07);
+    line-height: 1;
+  }
+
+  .pilar-icon {
+    width: 44px; height: 44px;
+    background: var(--neon-dim);
+    border: 1px solid var(--border-bright);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .pilar-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+    margin-bottom: 0.6rem;
+  }
+  .pilar-card .sub {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--neon);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+  .pilar-card p {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+  .pilar-card ul {
+    list-style: none;
+    margin-top: 1rem;
+  }
+  .pilar-card ul li {
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    padding: 0.3rem 0;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .pilar-card ul li:last-child { border-bottom: none; }
+  .pilar-card ul li::before {
+    content: '→';
+    color: var(--neon);
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  /* ── PROVA SOCIAL ── */
+  .prova { background: var(--bg-card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+  .case-wrapper {
+    margin-top: 3rem;
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .case-header {
+    background: var(--neon-dim);
+    border-bottom: 1px solid var(--border-bright);
+    padding: 1.25rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 0.75rem;
+  }
+  .case-header h3 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--neon);
+  }
+  .case-badge {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: #080C10;
+    background: var(--neon);
+    padding: 0.25rem 0.75rem;
+    border-radius: 2px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .case-body {
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+
+  .case-metrics { display: flex; flex-direction: column; gap: 1rem; }
+
+  .metric-item {
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1rem 1.25rem;
+  }
+  .metric-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.3rem;
+  }
+  .metric-value {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--neon);
+    line-height: 1;
+  }
+  .metric-desc {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+  }
+
+  .case-quote {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .quote-text {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--text-primary);
+    border-left: 3px solid var(--neon);
+    padding-left: 1.25rem;
+    font-style: italic;
+  }
+  .quote-author {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+  }
+
+  .before-after {
+    padding: 1.5rem 2rem;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem;
+    align-items: center;
+    background: var(--bg-deep);
+  }
+  .ba-col h4 {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+  .ba-col p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+  .ba-col.after p { color: var(--text-primary); }
+  .ba-arrow {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    color: var(--neon);
+    text-align: center;
+  }
+
+  /* ── FAQ ── */
+  .faq { }
+  .faq-list { margin-top: 2.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .faq-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .faq-q {
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 1.1rem 1.5rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+  .faq-q:hover { color: var(--neon); }
+
+  .faq-icon {
+    width: 20px; height: 20px;
+    border: 1px solid var(--border-bright);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem;
+    color: var(--neon);
+    flex-shrink: 0;
+    transition: transform 0.3s;
+  }
+  .faq-item.open .faq-icon { transform: rotate(45deg); }
+
+  .faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+  }
+  .faq-item.open .faq-a { max-height: 300px; }
+
+  .faq-a-inner {
+    padding: 0 1.5rem 1.25rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+
+  /* ── CTA FINAL ── */
+  .cta-final {
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+  .cta-box {
+    max-width: 700px;
+    margin: 0 auto;
+    background: var(--bg-deep);
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
+    padding: 3rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-box::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 10%; right: 10%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--neon), transparent);
+  }
+  .cta-box h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    margin-bottom: 1rem;
+    line-height: 1.05;
+  }
+  .cta-box p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--bg-deep);
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 2rem;
+  }
+  .footer-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+  .footer-brand .logo { font-size: 1rem; }
+  .footer-tagline {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+    font-style: italic;
+  }
+  .footer-contacts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.4rem;
+  }
+  .footer-contacts a {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-contacts a:hover { color: var(--neon); }
+  .footer-bottom {
+    max-width: 1000px;
+    margin: 1.5rem auto 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 680px) {
+    .problema-grid { grid-template-columns: 1fr; }
+    .pilares-grid { grid-template-columns: 1fr; }
+    .case-body { grid-template-columns: 1fr; }
+    .before-after { grid-template-columns: 1fr; }
+    .ba-arrow { display: none; }
+    .footer-inner { flex-direction: column; align-items: flex-start; }
+    .footer-contacts { align-items: flex-start; }
+    .footer-bottom { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">JS<span> Fluxo Pro</span></div>
+  <a href="https://wa.me/5500000000000" class="nav-cta">📲 Falar no WhatsApp</a>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-badge">Presença digital para negócios locais</div>
+  <h1 class="hero-headline">
+    Seu concorrente<br>
+    <span class="accent">já está no Google.</span>
+    Você ainda não.
+  </h1>
+  <p class="hero-sub">
+    Enquanto você depende de indicação boca a boca, o cliente que precisava exatamente do seu produto encontrou outro no Google Maps. Isso acontece <strong>todos os dias.</strong>
+  </p>
+  <div class="hero-cta-group">
+    <a href="https://wa.me/5500000000000" class="btn-primary">
+      📲 Quero aparecer no Google agora
+    </a>
+    <a href="#pilares" class="btn-outline">
+      Ver como funciona ↓
+    </a>
+  </div>
+  <div class="hero-stat-bar">
+    <div class="stat-item">
+      <div class="stat-num">97%</div>
+      <div class="stat-label">das buscas locais<br>acontecem no Google</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">72h</div>
+      <div class="stat-label">para você aparecer<br>no mapa</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">0</div>
+      <div class="stat-label">conhecimento técnico<br>necessário de você</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── O PROBLEMA ── -->
+<section class="problema">
+  <div class="container">
+    <p class="section-tag">// o_problema.js</p>
+    <h2 class="section-headline">Invisível é igual a<br><span style="color: var(--neon)">inexistente.</span></h2>
+    <p style="color: var(--text-muted); max-width: 580px; font-size: 0.95rem; line-height: 1.7;">
+      O Brasil tem mais de 220 milhões de pessoas com smartphone. Quando alguém precisa de um serviço local, a primeira — e muitas vezes única — ação é abrir o Google. Se você não aparece, você simplesmente não existe para esse cliente.
+    </p>
+    <div class="problema-grid">
+      <div class="problema-card danger">
+        <div class="problema-icon">📍</div>
+        <h3>Nenhum pin no Google Maps</h3>
+        <p>Seu concorrente tem 200 avaliações, fotos do espaço e horário de atendimento visível. Você? Não aparece sequer na lista. O cliente escolhe quem ele <em>encontra</em>, não quem ele conhece.</p>
+      </div>
+      <div class="problema-card danger">
+        <div class="problema-icon">🔍</div>
+        <h3>Tráfego orgânico indo pro ralo</h3>
+        <p>Toda semana dezenas de pessoas pesquisam o seu tipo de negócio na sua cidade. Sem site e sem presença digital, 100% desse tráfego — e desse dinheiro — vai direto para a concorrência.</p>
+      </div>
+      <div class="problema-card danger">
+        <div class="problema-icon">💸</div>
+        <h3>Pagando caro por panfleto, ganhando pouco</h3>
+        <p>Panfleto, banner, jornal local — você já investiu em tudo isso. Mas nenhum deles funciona 24 horas por dia, 7 dias por semana, mostrando seu negócio pra quem está pronto para comprar.</p>
+      </div>
+      <div class="problema-card danger">
+        <div class="problema-icon">📱</div>
+        <h3>Sem site = sem credibilidade</h3>
+        <p>O cliente moderno desconfia de quem não tem nem uma página na internet. Antes de ir até você, ele pesquisa. Se não encontra nada, assume que você é "pequeno demais" ou pior: que fechou.</p>
+      </div>
+    </div>
+    <div class="realidade-box">
+      A realidade é dura: <strong>ser bom no que faz não basta mais.</strong><br>
+      Você precisa ser encontrado antes de poder provar o seu valor.
+    </div>
+  </div>
+</section>
+
+<!-- ── PILARES ── -->
+<section id="pilares">
+  <div class="container">
+    <p class="section-tag">// nossos_pilares.js</p>
+    <h2 class="section-headline">3 pilares que transformam<br><span style="color: var(--neon)">anonimato em fluxo.</span></h2>
+    <p style="color: var(--text-muted); max-width: 540px; font-size: 0.95rem; line-height: 1.7; margin-bottom: 0;">
+      Não vendemos pacotes genéricos. Entregamos uma estrutura digital completa, feita para o negócio local que quer crescer de verdade.
+    </p>
+    <div class="pilares-grid">
+
+      <div class="pilar-card" data-num="01">
+        <div class="pilar-icon">📍</div>
+        <div class="sub">Pilar 01</div>
+        <h3>Google Maps Local</h3>
+        <p>Sua empresa na frente dos olhos de quem está buscando agora, a poucos quilômetros de você.</p>
+        <ul>
+          <li>Perfil Google Business otimizado</li>
+          <li>Fotos profissionais e descrição estratégica</li>
+          <li>Gestão de avaliações e respostas</li>
+          <li>Posicionamento nos resultados locais</li>
+        </ul>
+      </div>
+
+      <div class="pilar-card" data-num="02">
+        <div class="pilar-icon">⚡</div>
+        <div class="sub">Pilar 02</div>
+        <h3>Landing Pages Ultra-rápidas</h3>
+        <p>Um site que carrega em menos de 2 segundos, convence em 10 e leva o cliente a agir.</p>
+        <ul>
+          <li>Design moderno e mobile-first</li>
+          <li>Copywriting focado em conversão</li>
+          <li>Botão direto pro seu WhatsApp</li>
+          <li>Hospedagem inclusa e domínio próprio</li>
+        </ul>
+      </div>
+
+      <div class="pilar-card" data-num="03">
+        <div class="pilar-icon">🚀</div>
+        <div class="sub">Pilar 03</div>
+        <h3>Estratégias Digitais</h3>
+        <p>Presença digital não é montar e largar. É um ecossistema vivo que cresce com você.</p>
+        <ul>
+          <li>Diagnóstico digital gratuito</li>
+          <li>Relatório mensal de visibilidade</li>
+          <li>Consultoria de crescimento contínuo</li>
+          <li>Suporte direto via WhatsApp</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── PROVA SOCIAL ── -->
+<section class="prova">
+  <div class="container">
+    <p class="section-tag">// case_de_sucesso.js</p>
+    <h2 class="section-headline">Resultado real.<br><span style="color: var(--neon)">Não promessa.</span></h2>
+    <div class="case-wrapper">
+      <div class="case-header">
+        <h3>Case: Artes 3D Design</h3>
+        <span class="case-badge">✓ Verificado</span>
+      </div>
+      <div class="case-body">
+        <div class="case-metrics">
+          <div class="metric-item">
+            <div class="metric-label">Visualizações no Maps (30 dias)</div>
+            <div class="metric-value">+1.240</div>
+            <div class="metric-desc">Partindo de zero presença digital</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-label">Aumento em contatos diretos</div>
+            <div class="metric-value">+320%</div>
+            <div class="metric-desc">Cliques em "Ligar" e "Rota" no Maps</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-label">Tempo para aparecer no Google</div>
+            <div class="metric-value">72h</div>
+            <div class="metric-desc">Da contratação à visibilidade ativa</div>
+          </div>
+        </div>
+        <div class="case-quote">
+          <p class="quote-text">
+            "Nunca pensei que meu ateliê fosse aparecer no Google. Achei que isso era só pra empresa grande. Em três dias meu celular começou a receber mensagens de clientes que me encontraram no mapa. Foi surreal."
+          </p>
+          <div class="quote-author">— João S. · Proprietário, Artes 3D Design</div>
+          <div style="display: flex; gap: 0.25rem; margin-top: 0.25rem;">
+            <span style="color: #FFC107; font-size: 1rem;">★★★★★</span>
+          </div>
+        </div>
+      </div>
+      <div class="before-after">
+        <div class="ba-col before">
+          <h4>Antes da JS Fluxo Pro</h4>
+          <p>Zero visibilidade online · Dependia 100% de indicação · Sem site · Sem Google Maps · Clientes que pesquisavam online nunca chegavam</p>
+        </div>
+        <div class="ba-arrow">→</div>
+        <div class="ba-col after">
+          <h4>Depois da JS Fluxo Pro</h4>
+          <p>Aparece nas buscas locais · Landing page própria · Avaliações no Google · Clientes chegando por conta própria · Crescimento constante</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FAQ ── -->
+<section>
+  <div class="container">
+    <p class="section-tag">// duvidas_comuns.js</p>
+    <h2 class="section-headline">Suas dúvidas,<br><span style="color: var(--neon)">respondidas.</span></h2>
+    <div class="faq-list" id="faq-list">
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          "Não tenho tempo pra isso, meu dia é corrido."
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Esse é exatamente o ponto. Você não precisa ter tempo — <strong>nós cuidamos de tudo.</strong> Sua única responsabilidade é uma conversa de 30 minutos conosco para entender o seu negócio. A partir daí, nós configuramos, publicamos, otimizamos e entregamos tudo pronto. Você continua focado no que faz de melhor.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          "Não entendo nada de tecnologia, isso é pra mim?"
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Sim, e foi feito especialmente para você. Nossos clientes são marceneiros, costureiras, mecânicos, artesãos — pessoas que dominam o próprio ofício, mas nunca precisaram entender de internet. Você não vai precisar mexer em nada técnico. A gente cuida do Google, do site, do código. Você só precisa saber usar o WhatsApp.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          "Quanto tempo leva para ver resultado?"
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            O perfil no Google Maps fica ativo em <strong>até 72 horas</strong> após a contratação. A landing page vai ao ar em até 5 dias úteis. Os primeiros contatos vindos de buscas orgânicas costumam aparecer na primeira semana. Resultado real, no prazo real.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          "Isso realmente funciona para negócios pequenos?"
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Funciona <em>principalmente</em> para negócios pequenos. O Google Maps favorece negócios locais na busca de quem está próximo. Isso significa que uma marcenaria de bairro bem posicionada aparece <strong>antes</strong> das grandes redes nos resultados locais. Pequeno negócio + boa presença digital = vantagem competitiva real.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          "E se eu não tiver um site ainda?"
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Melhor ainda — partimos do zero e fazemos certo desde o início. Criamos sua landing page profissional com domínio próprio, hospedagem, design moderno e copy estratégico. Tudo incluído, tudo configurado. Você recebe a chave de um negócio digital pronto para funcionar.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA FINAL ── -->
+<section class="cta-final">
+  <div class="container">
+    <div class="cta-box">
+      <h2>Todo dia sem estar no Google<br><span style="color: var(--neon)">é dinheiro que vai embora.</span></h2>
+      <p>Dê o primeiro passo agora. Uma conversa no WhatsApp é suficiente para começar. Sem burocracia, sem contrato longo, sem enrolação.</p>
+      <a href="https://wa.me/5500000000000?text=Oi%2C%20vim%20pelo%20site%20e%20quero%20aparecer%20no%20Google%21" class="btn-primary" style="font-size: 1rem; padding: 1rem 2.5rem;">
+        📲 Falar com a equipe agora
+      </a>
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 1rem; margin-bottom: 0;">
+        Diagnóstico digital gratuito na primeira conversa.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="logo">JS<span> Fluxo Pro</span></div>
+      <div class="footer-tagline">Onde o design encontra a performance.</div>
+    </div>
+    <div class="footer-contacts">
+      <a href="https://wa.me/5500000000000">📲 WhatsApp: (XX) XXXXX-XXXX</a>
+      <a href="mailto:contato@jsfluxopro.com.br">✉ contato@jsfluxopro.com.br</a>
+      <a href="https://instagram.com/jsfluxopro">Instagram: @jsfluxopro</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 JS Fluxo Pro · Todos os direitos reservados</span>
+    <span>Presença digital · Google Maps · Landing Pages · CRO</span>
+  </div>
+</footer>
+
+<script>
+  function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(el => el.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+</script>
+</body>
+</html>
